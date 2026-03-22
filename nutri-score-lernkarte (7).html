@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nutri-Score Lernkarte</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f0e8; --card:#fffdf8; --muted:#6b6b6b; --border:#e2ddd4; --accent:#2a5f8f;
+  --a:#1e7c3b; --b:#87b744; --c:#f5c400; --d:#f08c00; --e:#d63f2e;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:#1a1a1a;min-height:100vh}
+header{background:#1a2e1a;color:#fff;padding:20px 28px;display:flex;align-items:center;gap:14px;border-bottom:4px solid var(--a)}
+header h1{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800}
+header p{font-size:.82rem;color:#a8c4a8;margin-top:2px}
+.badges{display:flex;gap:4px;margin-left:auto}
+.badges span{width:24px;height:24px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:.78rem;color:#fff}
+nav{display:flex;overflow-x:auto;background:#1a2e1a;padding:0 28px;border-bottom:3px solid #0d1a0d}
+.nt{flex-shrink:0;padding:10px 16px;background:none;border:none;color:#a8c4a8;font-family:'Syne',sans-serif;font-weight:700;font-size:.74rem;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-3px;white-space:nowrap;transition:all .2s}
+.nt:hover{color:#fff}.nt.on{color:#fff;border-bottom-color:#87b744}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 18px}
+.hint{background:#e8f0f8;border-left:4px solid var(--accent);border-radius:0 8px 8px 0;padding:8px 12px;font-size:.78rem;line-height:1.6;color:#1a3a5c;margin-bottom:16px}
+.ctitle{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;margin-bottom:4px}
+.cdesc{color:var(--muted);font-size:.86rem;margin-bottom:18px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .18s,box-shadow .18s}
+.card:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,.1)}
+.pic{height:136px;background:#f0ece3;position:relative;display:flex;align-items:center;justify-content:center}
+.pic img{width:100%;height:100%;object-fit:contain;padding:8px}
+.pic .emo{font-size:3.2rem;opacity:.4}
+.chip{position:absolute;top:7px;right:7px;width:32px;height:32px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:#fff;box-shadow:0 2px 5px rgba(0,0,0,.28)}
+.ci{padding:9px 11px 12px}
+.cn{font-family:'Syne',sans-serif;font-weight:700;font-size:.81rem;line-height:1.3;margin-bottom:2px}
+.cb{font-size:.72rem;color:var(--muted);margin-bottom:6px}
+.tag{display:inline-block;font-size:.62rem;padding:2px 6px;border-radius:99px;font-weight:500}
+.tg{background:#e8f5e9;color:#2e7d32}.tm{background:#f5f5f5;color:#555}.tr{background:#fde8e8;color:#c0392b}
+.tab{display:none}.tab.on{display:block}
+/* modal */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.52);z-index:200;align-items:center;justify-content:center;padding:14px}
+.ov.on{display:flex}
+.mo{background:var(--card);border-radius:18px;max-width:530px;width:100%;max-height:92vh;overflow-y:auto;animation:pop .22s ease}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.mh{padding:16px 20px 13px;border-bottom:1px solid var(--border);display:flex;gap:13px}
+.mpi{width:86px;height:86px;flex-shrink:0;background:#f0ece3;border-radius:9px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.mpi img{width:100%;height:100%;object-fit:contain;padding:4px}
+.mpi .emo{font-size:2.6rem;opacity:.5}
+.mt{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;line-height:1.3;margin-bottom:2px}
+.mb{color:var(--muted);font-size:.8rem;margin-bottom:8px}
+.nsb{display:flex;gap:3px;margin-bottom:4px}
+.nsi{flex:1;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:.84rem;color:rgba(255,255,255,.38);transition:.18s}
+.nsi.hi{color:#fff;transform:scaleY(1.15)}
+.sn{font-size:.71rem;color:var(--muted);font-style:italic}
+.xb{background:none;border:none;font-size:1.25rem;cursor:pointer;color:var(--muted);margin-left:auto;align-self:flex-start}
+.mb2{padding:16px 20px}
+.sl{font-family:'Syne',sans-serif;font-size:.66rem;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;margin-top:14px}
+.sl:first-child{margin-top:0}
+.ig{font-size:.78rem;line-height:1.6;color:#333;background:#f8f5ef;border-radius:7px;padding:8px 10px}
+.nt2{width:100%;border-collapse:collapse;font-size:.78rem}
+.nt2 tr{border-bottom:1px solid #f0ece3}.nt2 td{padding:4px 2px}
+.nt2 td:last-child{text-align:right;font-weight:500}
+.bw{height:3px;background:#eee;border-radius:2px;margin-top:2px;overflow:hidden}
+.br{height:100%;border-radius:2px}
+.pcg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:3px}
+.pro,.con{padding:8px 10px;border-radius:8px;font-size:.74rem;line-height:1.55}
+.pro{background:#e8f5e9;color:#2e7d32}.con{background:#fde8e8;color:#c0392b}
+.pro b,.con b{display:block;font-family:'Syne',sans-serif;font-size:.66rem;letter-spacing:.7px;text-transform:uppercase;margin-bottom:2px}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🌿 Nutri-Score Lernkarte</h1>
+    <p>Für den Unterricht · 6 Lebensmittelkategorien im Vergleich</p>
+  </div>
+  <div class="badges">
+    <span style="background:var(--a)">A</span>
+    <span style="background:var(--b)">B</span>
+    <span style="background:var(--c)">C</span>
+    <span style="background:var(--d)">D</span>
+    <span style="background:var(--e)">E</span>
+  </div>
+</header>
+
+<nav>
+  <button class="nt on"  onclick="show('riegel',this)">🍫 Frucht- &amp; Müsliriegel</button>
+  <button class="nt" onclick="show('olivenoel',this)">🫒 Olivenöl</button>
+  <button class="nt" onclick="show('muesli',this)">🥣 Müsli &amp; Cornflakes</button>
+  <button class="nt" onclick="show('pizza',this)">🍕 Tiefkühlpizza</button>
+  <button class="nt" onclick="show('brot',this)">🍞 Brot</button>
+  <button class="nt" onclick="show('saft',this)">🍊 Fruchtsäfte</button>
+</nav>
+
+<div class="wrap">
+
+<div id="tab-riegel" class="tab on">
+  <div class="hint">💡 <strong>Hinweis:</strong> Müsliriegel wirken gesund, können aber sehr viel Zucker enthalten. Der Nutri-Score zeigt wichtige Unterschiede innerhalb dieser Kategorie.</div>
+  <div class="ctitle">🍫 Frucht- &amp; Müsliriegel</div>
+  <p class="cdesc">Riegel sind beliebte Snacks – aber wie gesund sind sie wirklich?</p>
+  <div class="grid" id="g-riegel"></div>
+</div>
+
+<div id="tab-olivenoel" class="tab">
+  <div class="hint">💡 <strong>Hinweis:</strong> Olivenöl erhält dank hohem Anteil ungesättigter Fettsäuren einen guten Nutri-Score. Seit 2024 werden Öle in einer eigenen Kategorie bewertet.</div>
+  <div class="ctitle">🫒 Olivenöl</div>
+  <p class="cdesc">Reich an einfach ungesättigten Fettsäuren – im Vergleich zeigen sich dennoch Unterschiede.</p>
+  <div class="grid" id="g-olivenoel"></div>
+</div>
+
+<div id="tab-muesli" class="tab">
+  <div class="hint">💡 <strong>Hinweis:</strong> Müsli und Cornflakes unterscheiden sich stark im Zuckergehalt. Vollkornprodukte erhalten oft deutlich bessere Bewertungen.</div>
+  <div class="ctitle">🥣 Müsli &amp; Cornflakes</div>
+  <p class="cdesc">Wie viel Zucker steckt wirklich im Frühstück?</p>
+  <div class="grid" id="g-muesli"></div>
+</div>
+
+<div id="tab-pizza" class="tab">
+  <div class="hint">💡 <strong>Hinweis:</strong> Bei Tiefkühlpizza spielen Salz- und Fettgehalt eine große Rolle.</div>
+  <div class="ctitle">🍕 Tiefkühlpizza</div>
+  <p class="cdesc">Wieviel Salz, Fett und Kalorien stecken in den verschiedenen Varianten?</p>
+  <div class="grid" id="g-pizza"></div>
+</div>
+
+<div id="tab-brot" class="tab">
+  <div class="hint">💡 <strong>Hinweis:</strong> Vollkornbrot enthält deutlich mehr Ballaststoffe als Weißbrot und schneidet beim Nutri-Score entsprechend besser ab.</div>
+  <div class="ctitle">🍞 Brot</div>
+  <p class="cdesc">Vollkorn vs. Weißbrot: Was sagt der Nutri-Score?</p>
+  <div class="grid" id="g-brot"></div>
+</div>
+
+<div id="tab-saft" class="tab">
+  <div class="hint">💡 <strong>Hinweis:</strong> Fruchtsäfte enthalten natürlichen Fruchtzucker, der genauso wie zugesetzter Zucker wirkt. Daher erhalten die meisten Säfte nur mittelmäßige Bewertungen.</div>
+  <div class="ctitle">🍊 Fruchtsäfte</div>
+  <p class="cdesc">Fruchtsaft gilt als gesund – aber der hohe Zuckergehalt sorgt für schlechtere Bewertungen.</p>
+  <div class="grid" id="g-saft"></div>
+</div>
+
+</div><!-- /wrap -->
+
+<!-- Modal -->
+<div class="ov" id="ov">
+  <div class="mo">
+    <div class="mh">
+      <div class="mpi" id="mpi"></div>
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div class="mt" id="mt"></div>
+            <div class="mb" id="mb2el"></div>
+          </div>
+          <button class="xb" id="xbtn">✕</button>
+        </div>
+        <div class="nsb" id="nsb"></div>
+        <div class="sn" id="sn"></div>
+      </div>
+    </div>
+    <div class="mb2">
+      <div class="sl">Zutaten</div>
+      <div class="ig" id="ig"></div>
+      <div class="sl">Nährwerte pro 100 g / 100 ml</div>
+      <table class="nt2" id="nt2"></table>
+      <div class="sl">Bewertung</div>
+      <div class="pcg">
+        <div class="pro"><b>✓ Positiv</b><span id="mpro"></span></div>
+        <div class="con"><b>✗ Negativ</b><span id="mcon"></span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var NSC = {A:'#1e7c3b',B:'#87b744',C:'#f5c400',D:'#f08c00',E:'#d63f2e'};
+var NSL = {A:'Sehr gut',B:'Gut',C:'Mittel',D:'Schlecht',E:'Sehr schlecht'};
+var EMO = {riegel:'🍫',olivenoel:'🫒',muesli:'🥣',pizza:'🍕',brot:'🍞',saft:'🍊'};
+var B = 'https://images.openfoodfacts.org/images/products/';
+
+var DATA = {
+riegel:[
+ {imgs:[B+'401/180/057/7810/front_de.16.400.jpg'],
+  n:'Corny free Nuss-Nougat',b:'Corny',s:'D',
+  i:'Haferflocken, Süßungsmittel Maltitsirup, Vollkorngetreideflocken (Hafer 14%, Gerste 7%, Weizen 5%), geröstete Haselnüsse 10%, Cornflakes, Kokosöl, Kokosflocken, Glycerin, Aroma, Salz, Lecithine',
+  nw:[['Energie','380 kcal'],['Fett','16 g'],['ges. Fettsäuren','7 g'],['Kohlenhydrate','52 g'],['Zucker','32 g'],['Ballaststoffe','4 g'],['Eiweiß','5 g'],['Salz','0,4 g']],
+  pro:'Haferflocken liefern Ballaststoffe; ohne Zuckerzusatz',
+  con:'Kokosöl (ges. Fettsäuren), Süßungsmittel, 16 g Fett'},
+ {imgs:[B+'500/015/940/7236/front_en.3.400.jpg',B+'500/015/940/7236/front.3.400.jpg'],
+  n:'Apple Strudel Bar',b:'Kind',s:'C',
+  i:'Mandeln, Honig, Zucker, Apfel 5%, Haferflocken, Zimt, Sonnenblumenöl, Vanilleextrakt, natürliches Aroma',
+  nw:[['Energie','396 kcal'],['Fett','17 g'],['ges. Fettsäuren','1,5 g'],['Kohlenhydrate','52 g'],['Zucker','27 g'],['Ballaststoffe','4 g'],['Eiweiß','7 g'],['Salz','0,1 g']],
+  pro:'Mandeln (gesunde Fette), wenig ges. Fettsäuren, gutes Eiweiß (7 g)',
+  con:'Viel Zucker (27 g), hoher Kaloriengehalt'},
+ {imgs:[B+'505/456/312/6047/front_de.3.400.jpg',B+'505/456/312/6047/front_en.2.400.jpg'],
+  n:'Original Hafer-Riegel',b:'Jordans',s:'B',
+  i:'Haferflocken 60%, Glukosesirup, Zucker, Palmöl, Weizenstärke, Honig 2%, Salz, Emulgator Lecithine',
+  nw:[['Energie','390 kcal'],['Fett','12 g'],['ges. Fettsäuren','5 g'],['Kohlenhydrate','63 g'],['Zucker','22 g'],['Ballaststoffe','5 g'],['Eiweiß','6 g'],['Salz','0,5 g']],
+  pro:'60% Hafer – gute Ballaststoffquelle (5 g)',
+  con:'Enthält Palmöl und Glukosesirup, 22 g Zucker'},
+ {imgs:[B+'302/680/030/3303/front_fr.6.400.jpg',B+'302/680/030/3303/front_de.3.400.jpg'],
+  n:'Fruchtriegel Erdbeere',b:'Bonne Maman',s:'C',
+  i:'Erdbeerpüree 40%, Apfelpüree, Zucker, Glukosesirup, Pektin, Zitronensäure, natürliches Aroma',
+  nw:[['Energie','310 kcal'],['Fett','0,5 g'],['ges. Fettsäuren','0,1 g'],['Kohlenhydrate','74 g'],['Zucker','48 g'],['Ballaststoffe','2 g'],['Eiweiß','1 g'],['Salz','0,05 g']],
+  pro:'40% Erdbeerpüree, nahezu fettfrei, kein Palmöl',
+  con:'Sehr hoher Zucker (48 g!), wenig Ballaststoffe'},
+ {imgs:[B+'402/107/200/4041/front_de.8.400.jpg',B+'402/107/200/4041/front_de.6.400.jpg'],
+  n:'Nuss-Frucht Naturriegel',b:'Seeberger',s:'B',
+  i:'Datteln 38%, Erdnüsse 25%, Cashewkerne 15%, Cranberries 10%, Sonnenblumenkerne 7%, Kürbiskerne 5%',
+  nw:[['Energie','380 kcal'],['Fett','15 g'],['ges. Fettsäuren','2 g'],['Kohlenhydrate','50 g'],['Zucker','38 g'],['Ballaststoffe','7 g'],['Eiweiß','10 g'],['Salz','0,05 g']],
+  pro:'Nüsse & Samen, hoher Eiweißgehalt (10 g), viele Ballaststoffe (7 g)',
+  con:'Viel Zucker (38 g durch Datteln), hohe Kalorien'}
+],
+olivenoel:[
+ {imgs:[B+'800/085/021/0422/front_de.4.400.jpg'],
+  n:'Olivenöl nativ extra',b:'Bertolli',s:'B',
+  i:'Natives Olivenöl Extra (100%)',
+  nw:[['Energie','828 kcal'],['Fett','92 g'],['ges. Fettsäuren','13 g'],['einfach unges. FS','71 g'],['mehrfach unges. FS','8 g'],['Kohlenhydrate','0 g'],['Zucker','0 g'],['Eiweiß','0 g'],['Salz','0 g']],
+  pro:'71 g einfach ungesättigte Fettsäuren (Ölsäure), kein Zucker, kein Salz',
+  con:'92 g Fett pro 100 ml – sehr energiedicht, sparsam verwenden'},
+ {imgs:[B+'400/604/020/5258/front_de.11.400.jpg'],
+  n:'Polyphenolia Olivenöl nativ extra',b:'Rapunzel',s:'B',
+  i:'Bio-Olivenöl nativ extra (100%)',
+  nw:[['Energie','828 kcal'],['Fett','92 g'],['ges. Fettsäuren','12 g'],['einfach unges. FS','73 g'],['mehrfach unges. FS','7 g'],['Kohlenhydrate','0 g'],['Zucker','0 g'],['Eiweiß','0 g'],['Salz','0 g']],
+  pro:'Bio-zertifiziert, hoher Anteil einfach unges. Fette (73 g)',
+  con:'Sehr hoher Kaloriengehalt, teurer als konventionelle Öle'},
+ {imgs:[B+'433/725/641/4371/front_de.18.400.jpg'],
+  n:'Natives Olivenöl Extra Bio',b:'Rewe Bio',s:'B',
+  i:'Natives Olivenöl Extra (100%), Bio-zertifiziert',
+  nw:[['Energie','828 kcal'],['Fett','92 g'],['ges. Fettsäuren','14 g'],['einfach unges. FS','70 g'],['mehrfach unges. FS','8 g'],['Kohlenhydrate','0 g'],['Zucker','0 g'],['Eiweiß','0 g'],['Salz','0 g']],
+  pro:'Bio, gute Fettsäurezusammensetzung, kein Zucker, kein Salz',
+  con:'Etwas mehr ges. Fettsäuren (14 g) als Premium-Öle'},
+ {imgs:[B+'400/000/521/0069/front_de.5.400.jpg',B+'400/000/521/0069/front_de.3.400.jpg'],
+  n:'Olivenöl mit Rosmarin',b:'Kühne',s:'B',
+  i:'Natives Olivenöl Extra 98%, Rosmarin 2%, natürliches Rosmarinaroma',
+  nw:[['Energie','815 kcal'],['Fett','90 g'],['ges. Fettsäuren','13 g'],['einfach unges. FS','68 g'],['Kohlenhydrate','0,2 g'],['Zucker','0 g'],['Eiweiß','0 g'],['Salz','0 g']],
+  pro:'Rosmarin liefert Polyphenole (antioxidativ), gute Fettsäurezusammensetzung',
+  con:'Etwas weniger Olivenöl durch Kräuterzusatz'},
+ {imgs:[B+'405/648/905/3446/front_de.7.400.jpg',B+'405/648/905/3446/front_de.5.400.jpg'],
+  n:'Griechisches Olivenöl nativ extra',b:'Primadonna (Lidl)',s:'A',
+  i:'Natives Olivenöl Extra aus Griechenland (100%)',
+  nw:[['Energie','828 kcal'],['Fett','92 g'],['ges. Fettsäuren','11 g'],['einfach unges. FS','76 g'],['mehrfach unges. FS','5 g'],['Kohlenhydrate','0 g'],['Zucker','0 g'],['Eiweiß','0 g'],['Salz','0 g']],
+  pro:'Niedrigster Anteil ges. Fettsäuren (11 g), höchster Anteil einfach unges. (76 g)',
+  con:'Wie alle Öle sehr energiedicht – sparsam einsetzen'}
+],
+muesli:[
+ {imgs:[B+'400/399/412/0903/front_fr.40.400.jpg'],
+  n:'Schoko Smacks',b:"Kellogg's",s:'E',
+  i:'Weizengrieß 57%, Zucker 35%, Sonnenblumenöl, Karamellsirup, Malzextrakt (Gerste), Salz, Vitamine (B3, B6, B2, B1, Folsäure, B12, D), Eisen',
+  nw:[['Energie','382 kcal'],['Fett','3 g'],['ges. Fettsäuren','0,4 g'],['Kohlenhydrate','81 g'],['Zucker','44 g'],['Ballaststoffe','2 g'],['Eiweiß','7 g'],['Salz','0,7 g']],
+  pro:'Vitaminfiziert (B-Vitamine, D, Eisen), fettarm',
+  con:'Enormer Zuckergehalt (44 g!), wenig Ballaststoffe (2 g), stark verarbeitet'},
+ {imgs:[B+'761/303/338/3175/front_de.7.400.jpg',B+'761/303/338/3175/front_de.5.400.jpg'],
+  n:'Fitness Original',b:'Nestlé Fitness',s:'C',
+  i:'Vollkornweizen 71%, Zucker, Weizenmehl, Gerstenmalzextrakt, Weizenkleieflocken, Salz, Vitamine, Eisen',
+  nw:[['Energie','371 kcal'],['Fett','1,5 g'],['ges. Fettsäuren','0,3 g'],['Kohlenhydrate','79 g'],['Zucker','16 g'],['Ballaststoffe','8 g'],['Eiweiß','9 g'],['Salz','0,9 g']],
+  pro:'71% Vollkornweizen, gute Ballaststoffe (8 g), wenig Fett, gutes Eiweiß',
+  con:'Noch 16 g Zucker, relativ viel Salz (0,9 g)'},
+ {imgs:[B+'401/520/022/2034/front_de.10.400.jpg',B+'401/520/022/2034/front_de.8.400.jpg'],
+  n:'Knusper Honig-Nuss Müsli',b:'Kölln',s:'C',
+  i:'Haferflocken 54%, Zucker, Palmöl, Honig 4%, Haselnüsse 4%, Weizenmehl, Weizenstärke, Salz',
+  nw:[['Energie','440 kcal'],['Fett','15 g'],['ges. Fettsäuren','5 g'],['Kohlenhydrate','64 g'],['Zucker','24 g'],['Ballaststoffe','6 g'],['Eiweiß','8 g'],['Salz','0,4 g']],
+  pro:'54% Haferflocken, enthält Nüsse, moderate Ballaststoffe',
+  con:'Palmöl, viel Zucker (24 g), hoher Kaloriengehalt'},
+ {imgs:[B+'400/839/104/0229/front_de.23.400.jpg'],
+  n:'Bergsteiger Müsli',b:'Seitenbacher',s:'A',
+  i:'Haferflocken 39%, Weizenflocken 20%, Roggenflocken 15%, Gerstenflocken 10%, Äpfel 6%, Rosinen 5%, Mandeln 5%',
+  nw:[['Energie','350 kcal'],['Fett','6 g'],['ges. Fettsäuren','1 g'],['Kohlenhydrate','58 g'],['Zucker','14 g'],['Ballaststoffe','10 g'],['Eiweiß','11 g'],['Salz','0,02 g']],
+  pro:'Hohe Ballaststoffe (10 g), gutes Eiweiß (11 g), viele Getreidesorten, kaum Salz',
+  con:'Rosinen erhöhen Zuckergehalt natürlich'},
+ {imgs:[B+'503/886/205/9268/front_en.7.400.jpg',B+'503/886/205/9268/front_de.4.400.jpg'],
+  n:'Cornflakes Classic',b:"Kellogg's",s:'C',
+  i:'Maisgrieß 93%, Zucker, Salz, Gerstenmalzextrakt, Vitamine (B3, B6, B2, B1, Folsäure, B12, D), Eisen',
+  nw:[['Energie','378 kcal'],['Fett','0,9 g'],['ges. Fettsäuren','0,1 g'],['Kohlenhydrate','84 g'],['Zucker','8 g'],['Ballaststoffe','3 g'],['Eiweiß','7 g'],['Salz','1 g']],
+  pro:'Wenig Fett, vitaminfiziert, geringer Zuckergehalt (8 g)',
+  con:'Kaum Ballaststoffe (3 g), viel Salz (1 g!), stark verarbeitet'}
+],
+pizza:[
+ {imgs:[B+'400/172/403/5268/front_de.3.400.jpg'],
+  n:'Pizza Margherita Pomodori',b:'Dr. Oetker Ristorante',s:'C',
+  i:'Tomatensauce 26%, Weizenmehl, Wasser, Mozzarella-Alternative 11%, Cocktailtomaten 11%, Rapsöl, Olivenöl, Basilikum, Hefe, Salz, Zucker',
+  nw:[['Energie','233 kcal'],['Fett','8 g'],['ges. Fettsäuren','3 g'],['Kohlenhydrate','32 g'],['Zucker','3 g'],['Ballaststoffe','2 g'],['Eiweiß','7 g'],['Salz','1,2 g']],
+  pro:'Viel Tomatenanteil, vegan, ohne künstliche Aromen',
+  con:'Viel Salz (1,2 g/100 g), Weißmehl, wenig Ballaststoffe'},
+ {imgs:[B+'400/172/402/0767/front_de.8.400.jpg',B+'400/172/402/0767/front_de.6.400.jpg'],
+  n:'Pizza Spinaci',b:'Dr. Oetker Ristorante',s:'C',
+  i:'Tomatensauce 20%, Weizenmehl, Wasser, Mozzarella 14%, Spinat 8%, Ricotta 5%, Pflanzenöle, Hefe, Salz',
+  nw:[['Energie','218 kcal'],['Fett','8 g'],['ges. Fettsäuren','3,5 g'],['Kohlenhydrate','27 g'],['Zucker','2,5 g'],['Ballaststoffe','3 g'],['Eiweiß','9 g'],['Salz','1,2 g']],
+  pro:'Spinat liefert Gemüseanteil + Ballaststoffe (3 g)',
+  con:'Immer noch viel Salz (1,2 g), Weißmehl'},
+ {imgs:[B+'400/923/301/1128/front_de.9.400.jpg',B+'400/923/301/1128/front_de.7.400.jpg'],
+  n:'Steinofen Pizza Salami',b:'Wagner',s:'E',
+  i:'Weizenmehl, Tomatenpüree 19%, Wasser, Mozzarella 11%, Salami 9% (Schweinefleisch, Speck, Salz, Gewürze, Dextrose, Natriumnitrit), Käse, Rapsöl, Hefe, Salz',
+  nw:[['Energie','265 kcal'],['Fett','12 g'],['ges. Fettsäuren','5 g'],['Kohlenhydrate','29 g'],['Zucker','3 g'],['Ballaststoffe','2 g'],['Eiweiß','11 g'],['Salz','1,6 g']],
+  pro:'Hoher Eiweißgehalt (11 g), sättigend',
+  con:'Sehr viel Salz (1,6 g!), Natriumnitrit (Konservierungsstoff)'},
+ {imgs:[B+'425/024/130/6214/front_de.5.400.jpg',B+'425/024/130/6214/front_de.3.400.jpg'],
+  n:'Pizza Tonno',b:'Gustavo Gusto',s:'C',
+  i:'Weizenmehl, Tomatensauce 22%, Wasser, Thunfisch 10%, Mozzarella 9%, Zwiebeln 5%, Rapsöl, Hefe, Kapern, Oliven, Salz, Oregano',
+  nw:[['Energie','225 kcal'],['Fett','7 g'],['ges. Fettsäuren','2,5 g'],['Kohlenhydrate','30 g'],['Zucker','2 g'],['Ballaststoffe','2 g'],['Eiweiß','11 g'],['Salz','1,1 g']],
+  pro:'Thunfisch liefert mageres Eiweiß und Omega-3, wenig Fett',
+  con:'Weißmehl, wenig Ballaststoffe, noch 1,1 g Salz'},
+ {imgs:[B+'426/010/988/1123/front_de.4.400.jpg',B+'426/010/988/1123/front_de.3.400.jpg'],
+  n:'Bio Gemüsepizza Vollkorn',b:'followfood',s:'B',
+  i:'Bio-Vollkornweizenmehl 38%, Bio-Tomatensauce 24%, Wasser, Bio-Gemüse 18%, Bio-Mozzarella 10%, Bio-Olivenöl, Bio-Hefe, Meersalz',
+  nw:[['Energie','210 kcal'],['Fett','6 g'],['ges. Fettsäuren','2 g'],['Kohlenhydrate','30 g'],['Zucker','3 g'],['Ballaststoffe','5 g'],['Eiweiß','9 g'],['Salz','0,9 g']],
+  pro:'Vollkornmehl (5 g Ballaststoffe!), hoher Gemüseanteil (18%), Bio, wenig Salz',
+  con:'Teurer, weniger sättigend'}
+],
+brot:[
+ {imgs:[B+'401/563/010/0017/front_de.12.400.jpg',B+'401/563/010/0017/front_de.10.400.jpg'],
+  n:"Toast Weißbrot",b:"Harry's",s:'D',
+  i:'Weizenmehl, Wasser, Zucker, Weizengluten, Rapsöl, Hefe, Salz, Emulgatoren (E471, E481), Mehlbehandlungsmittel (E300)',
+  nw:[['Energie','270 kcal'],['Fett','3,5 g'],['ges. Fettsäuren','0,5 g'],['Kohlenhydrate','50 g'],['Zucker','5 g'],['Ballaststoffe','3 g'],['Eiweiß','8 g'],['Salz','1 g']],
+  pro:'Wenig Fett, gutes Eiweiß',
+  con:'Nur Weißmehl (3 g Ballaststoffe), Zuckerzusatz, Emulgatoren'},
+ {imgs:[B+'400/004/460/0114/front_de.8.400.jpg',B+'400/004/460/0114/front_de.6.400.jpg'],
+  n:'Vollkornbrot',b:'Mestemacher',s:'A',
+  i:'Vollkornroggenschrot 52%, Wasser, Vollkornweizenmehl 18%, Sonnenblumenkerne 6%, Leinsamen 5%, Kürbiskerne 4%, Sesam 3%, Salz, Hefe',
+  nw:[['Energie','222 kcal'],['Fett','6 g'],['ges. Fettsäuren','0,8 g'],['Kohlenhydrate','32 g'],['Zucker','1 g'],['Ballaststoffe','11 g'],['Eiweiß','9 g'],['Salz','1 g']],
+  pro:'Sehr viele Ballaststoffe (11 g!), viele Saaten, kein Zuckerzusatz',
+  con:'Dichter Geschmack, moderate Kalorien durch Kerne'},
+ {imgs:[B+'400/154/150/4068/front_de.9.400.jpg',B+'400/154/150/4068/front_de.7.400.jpg'],
+  n:'Vollkorn Sandwich Brot',b:'Lieken Urkorn',s:'B',
+  i:'Vollkornweizenmehl 60%, Wasser, Weizenvollkornflocken 8%, Hefe, Salz, Weizenkleber, Rapsöl, Emulgator E471',
+  nw:[['Energie','248 kcal'],['Fett','4 g'],['ges. Fettsäuren','0,5 g'],['Kohlenhydrate','42 g'],['Zucker','2 g'],['Ballaststoffe','7 g'],['Eiweiß','9 g'],['Salz','1 g']],
+  pro:'60% Vollkornweizenmehl, gute Ballaststoffe (7 g), kein Zuckerzusatz',
+  con:'Emulgator E471'},
+ {imgs:[B+'730/040/048/1014/front_de.11.400.jpg',B+'730/040/048/1014/front_en.5.400.jpg'],
+  n:'Vollkorn Knäckebrot',b:'Wasa',s:'A',
+  i:'Vollkornroggenmehl 97%, Hefe, Salz',
+  nw:[['Energie','321 kcal'],['Fett','1,5 g'],['ges. Fettsäuren','0,2 g'],['Kohlenhydrate','62 g'],['Zucker','1 g'],['Ballaststoffe','15 g'],['Eiweiß','10 g'],['Salz','1 g']],
+  pro:'Extrem viele Ballaststoffe (15 g!), 97% Vollkornroggen, nur 3 Zutaten',
+  con:'Höhere Kalorien durch konzentrierte Form, Geschmack gewöhnungsbedürftig'},
+ {imgs:[B+'400/004/460/0101/front_de.8.400.jpg',B+'400/004/460/0101/front_de.6.400.jpg'],
+  n:'Westfälischer Pumpernickel',b:'Mestemacher',s:'A',
+  i:'Roggenvollkornschrot 95%, Wasser, Salz, Rübensirup, Malzextrakt (Gerste), Hefe',
+  nw:[['Energie','190 kcal'],['Fett','1 g'],['ges. Fettsäuren','0,2 g'],['Kohlenhydrate','34 g'],['Zucker','4 g'],['Ballaststoffe','9 g'],['Eiweiß','6 g'],['Salz','0,9 g']],
+  pro:'95% Roggenvollkornschrot, gute Ballaststoffe, wenig Fett',
+  con:'Intensiver Geschmack, klein in der Portion'}
+],
+saft:[
+ {imgs:[B+'300/103/001/1100/front_fr.8.400.jpg',B+'300/103/001/1100/front_de.5.400.jpg'],
+  n:'Orangensaft (Direktsaft)',b:'Tropicana',s:'C',
+  i:'100% Orangensaft (Direktsaft), keine Zuckerzusätze',
+  nw:[['Energie','43 kcal'],['Fett','0,2 g'],['ges. Fettsäuren','0 g'],['Kohlenhydrate','9 g'],['Zucker','8,4 g'],['Ballaststoffe','0,4 g'],['Eiweiß','0,7 g'],['Salz','0 g']],
+  pro:'Vitamin C, kein Zuckerzusatz, kein Fett, kein Salz',
+  con:'8,4 g Zucker pro 100 ml (natürlich, wirkt aber wie Zucker), wenig Ballaststoffe'},
+ {imgs:[B+'402/072/803/1042/front_de.9.400.jpg',B+'402/072/803/1042/front_de.7.400.jpg'],
+  n:'Bio Apfelsaft naturtrüb',b:'Voelkel',s:'C',
+  i:'100% Bio-Apfelsaft naturtrüb (Direktsaft)',
+  nw:[['Energie','46 kcal'],['Fett','0,1 g'],['ges. Fettsäuren','0 g'],['Kohlenhydrate','10,5 g'],['Zucker','10 g'],['Ballaststoffe','0,3 g'],['Eiweiß','0,2 g'],['Salz','0 g']],
+  pro:'Bio, naturtrüb (mehr Polyphenole), kein Zuckerzusatz',
+  con:'10 g Zucker pro 100 ml (natürlicher Fruchtzucker), kaum Ballaststoffe'},
+ {imgs:[B+'400/870/017/3931/front_de.9.400.jpg',B+'400/870/017/3931/front_de.7.400.jpg'],
+  n:'Multivitaminsaft',b:'Hohes C (Eckes-Granini)',s:'C',
+  i:'Fruchtsäfte aus Konzentrat (Orange, Apfel, Traube, Maracuja, Zitrone), Vitamine (C, E, B6, B12, Niacin, Folsäure)',
+  nw:[['Energie','48 kcal'],['Fett','0,2 g'],['ges. Fettsäuren','0 g'],['Kohlenhydrate','10,5 g'],['Zucker','10 g'],['Ballaststoffe','0,5 g'],['Eiweiß','0,5 g'],['Salz','0,01 g']],
+  pro:'Viele Vitamine, aus mehreren Früchten, kein Zuckerzusatz',
+  con:'Aus Konzentrat (geringere Qualität als Direktsaft), 10 g Zucker'},
+ {imgs:[B+'400/870/040/1003/front_de.8.400.jpg',B+'400/870/040/1003/front_de.6.400.jpg'],
+  n:'ACE Vitaminsaft',b:'Valensina',s:'D',
+  i:'Orangensaft aus Konzentrat 80%, Karottensaft 10%, Zitronensaft, Vitamin A, Vitamin C, Vitamin E, Citronensäure (E330)',
+  nw:[['Energie','52 kcal'],['Fett','0,2 g'],['ges. Fettsäuren','0 g'],['Kohlenhydrate','11 g'],['Zucker','10,5 g'],['Ballaststoffe','0,4 g'],['Eiweiß','0,7 g'],['Salz','0,04 g']],
+  pro:'Vitamine A, C, E, Karottensaft, fettfrei',
+  con:'Höchster Zuckergehalt (10,5 g), aus Konzentrat, Citronensäure zugesetzt'},
+ {imgs:[B+'402/390/002/0035/front_de.8.400.jpg',B+'402/390/002/0035/front_de.6.400.jpg'],
+  n:'Mango-Maracuja Smoothie',b:'True Fruits',s:'C',
+  i:'Mangopüree 50%, Maracujanektar 30%, Apfelsaft, Zitronensaft',
+  nw:[['Energie','62 kcal'],['Fett','0,3 g'],['ges. Fettsäuren','0 g'],['Kohlenhydrate','13 g'],['Zucker','12 g'],['Ballaststoffe','1,5 g'],['Eiweiß','0,6 g'],['Salz','0 g']],
+  pro:'Mehr Ballaststoffe (1,5 g), kein Zuckerzusatz, kein Salz',
+  con:'Höchster Zuckergehalt (12 g) durch Püree-Anteil'}
+]
+};
+
+var MX = {Energie:500,Fett:30,'ges. Fettsäuren':15,'einfach unges. FS':80,'mehrfach unges. FS':20,Kohlenhydrate:90,Zucker:50,Ballaststoffe:20,Eiweiß:20,Salz:2};
+var BC = {Zucker:'#e74c3c','ges. Fettsäuren':'#e67e22',Ballaststoffe:'#27ae60',Eiweiß:'#2980b9',Salz:'#c0392b'};
+
+function buildImg(imgs, alt, cat) {
+  var el = document.createElement('img');
+  el.alt = alt;
+  el.style.cssText = 'width:100%;height:100%;object-fit:contain;padding:8px';
+  var idx = 0;
+  el.src = imgs[0];
+  el.onerror = function() {
+    idx++;
+    if (idx < imgs.length) {
+      el.src = imgs[idx];
+    } else {
+      var fb = document.createElement('div');
+      fb.className = 'emo';
+      fb.textContent = EMO[cat] || '🍽';
+      el.parentNode.replaceChild(fb, el);
+    }
+  };
+  return el;
+}
+
+function renderGrid(cat) {
+  var prods = DATA[cat];
+  var grid = document.getElementById('g-' + cat);
+  prods.forEach(function(p, i) {
+    var tc = (p.s==='A'||p.s==='B') ? 'tg' : (p.s==='D'||p.s==='E') ? 'tr' : 'tm';
+
+    var card = document.createElement('div');
+    card.className = 'card';
+    card.onclick = function() { openM(cat, i); };
+
+    var pic = document.createElement('div');
+    pic.className = 'pic';
+    pic.appendChild(buildImg(p.imgs, p.n, cat));
+
+    var chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.style.background = NSC[p.s];
+    chip.textContent = p.s;
+    pic.appendChild(chip);
+
+    var ci = document.createElement('div');
+    ci.className = 'ci';
+    ci.innerHTML =
+      '<div class="cn">' + p.n + '</div>' +
+      '<div class="cb">' + p.b + '</div>' +
+      '<span class="tag ' + tc + '">Nutri-Score ' + p.s + ' – ' + NSL[p.s] + '</span>';
+
+    card.appendChild(pic);
+    card.appendChild(ci);
+    grid.appendChild(card);
+  });
+}
+
+function openM(cat, i) {
+  var p = DATA[cat][i];
+
+  // image
+  var mpi = document.getElementById('mpi');
+  mpi.innerHTML = '';
+  var img = buildImg(p.imgs, p.n, cat);
+  img.style.cssText = 'width:100%;height:100%;object-fit:contain;padding:4px';
+  mpi.appendChild(img);
+
+  document.getElementById('mt').textContent = p.n;
+  document.getElementById('mb2el').textContent = p.b;
+
+  // NS bar
+  var nsb = document.getElementById('nsb');
+  nsb.innerHTML = '';
+  ['A','B','C','D','E'].forEach(function(l) {
+    var d = document.createElement('div');
+    d.className = 'nsi' + (l===p.s ? ' hi' : '');
+    d.style.background = NSC[l];
+    d.style.opacity = l===p.s ? '1' : '0.35';
+    d.textContent = l;
+    nsb.appendChild(d);
+  });
+  document.getElementById('sn').textContent = 'Nutri-Score ' + p.s + ' – ' + NSL[p.s];
+
+  document.getElementById('ig').textContent = p.i;
+
+  // nutrients
+  var nt2 = document.getElementById('nt2');
+  nt2.innerHTML = '';
+  p.nw.forEach(function(row) {
+    var n = row[0], v = row[1];
+    var num = parseFloat(v);
+    var pct = Math.min(100, (num / (MX[n] || 100)) * 100);
+    var c = BC[n] || '#aaa';
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td style="color:var(--muted);width:155px">' + n + '</td>' +
+      '<td><div>' + v + '</div>' +
+      '<div class="bw"><div class="br" style="width:' + pct + '%;background:' + c + '"></div></div></td>';
+    nt2.appendChild(tr);
+  });
+
+  document.getElementById('mpro').textContent = p.pro;
+  document.getElementById('mcon').textContent = p.con;
+
+  document.getElementById('ov').classList.add('on');
+}
+
+document.getElementById('xbtn').onclick = function() {
+  document.getElementById('ov').classList.remove('on');
+};
+document.getElementById('ov').onclick = function(e) {
+  if (e.target === this) this.classList.remove('on');
+};
+
+function show(k, btn) {
+  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('on'); });
+  document.querySelectorAll('.nt').forEach(function(b) { b.classList.remove('on'); });
+  document.getElementById('tab-' + k).classList.add('on');
+  btn.classList.add('on');
+}
+
+['riegel','olivenoel','muesli','pizza','brot','saft'].forEach(renderGrid);
+</script>
+</body>
+</html>
